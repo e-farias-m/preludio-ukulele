@@ -710,6 +710,24 @@
   }
   applyLangAttr();
 
+
+  Object.assign(PT, {
+    "Microphone access is not available in this browser. Use the secure live site and allow microphone access.": "O acesso ao microfone não está disponível neste navegador. Use o site seguro e permita o acesso ao microfone.",
+    "No microphone response — check permission and try again.": "Sem resposta do microfone — verifique a permissão e tente novamente.",
+    "Microphone permission denied — allow it in your browser, then try again.": "Permissão do microfone negada — permita no navegador e tente novamente.",
+    "No microphone found — connect one and try again.": "Nenhum microfone encontrado — conecte um e tente novamente.",
+    "Microphone unavailable on this device.": "Microfone indisponível neste dispositivo.",
+    "No pitch detected — try closer or louder.": "Nenhuma nota detectada — aproxime-se ou toque mais alto."
+  });
+  Object.assign(FR, {
+    "Microphone access is not available in this browser. Use the secure live site and allow microphone access.": "L'accès au micro n'est pas disponible dans ce navigateur. Utilisez le site sécurisé et autorisez le micro.",
+    "No microphone response — check permission and try again.": "Aucune réponse du micro — vérifiez l'autorisation et réessayez.",
+    "Microphone permission denied — allow it in your browser, then try again.": "Autorisation du micro refusée — autorisez-le dans votre navigateur, puis réessayez.",
+    "No microphone found — connect one and try again.": "Aucun micro trouvé — branchez-en un et réessayez.",
+    "Microphone unavailable on this device.": "Micro indisponible sur cet appareil.",
+    "No pitch detected — try closer or louder.": "Aucune note détectée — rapprochez-vous ou jouez plus fort."
+  });
+
   function t(s) {
     if (LANG === 'pt' && Object.prototype.hasOwnProperty.call(PT, s)) return PT[s];
     if (LANG === 'fr' && Object.prototype.hasOwnProperty.call(FR, s)) return FR[s];

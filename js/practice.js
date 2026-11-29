@@ -448,25 +448,29 @@
       '</div>';
   }
 
-  function detectPitch(buf) {
+  function detectPitch(buf, sampleRate) {
     var size = buf.length;
+    if (!size) return 0;
     var rms = 0;
     for (var i = 0; i < size; i++) rms += buf[i] * buf[i];
     rms = Math.sqrt(rms / size);
-    if (rms < 0.012) return 0;
-    var ctx = Audio.getContext();
-    if (!ctx) return 0;
-    var rate = ctx.sampleRate;
+    if (rms < 0.005) return 0;
+    var rate = sampleRate || (Audio.getContext() ? Audio.getContext().sampleRate : 44100);
     var minLag = Math.floor(rate / 1200);
-    var maxLag = Math.floor(rate / 70);
-    var best = 0;
+    var maxLag = Math.min(Math.floor(rate / 70), size - 2);
+    var best = -1;
     var bestLag = -1;
     for (var lag = minLag; lag <= maxLag; lag++) {
-      var sum = 0;
-      for (var j = 0; j < size - lag; j++) sum += buf[j] * buf[j + lag];
-      if (sum > best) { best = sum; bestLag = lag; }
+      var corr = 0;
+      var energy = 0;
+      for (var j = 0; j < size - lag; j++) {
+        corr += buf[j] * buf[j + lag];
+        energy += buf[j] * buf[j];
+      }
+      var score = corr / (energy + 1e-9);
+      if (score > best) { best = score; bestLag = lag; }
     }
-    if (bestLag < 0 || best < 0.01) return 0;
+    if (bestLag < 0 || best < 0.15) return 0;
     return rate / bestLag;
   }
 
@@ -485,7 +489,7 @@
     if (now - a.lastUpdate > 90 && a.analyser) {
       a.lastUpdate = now;
       a.analyser.getFloatTimeDomainData(a.buffer);
-      var freq = detectPitch(a.buffer);
+      var freq = detectPitch(a.buffer, a.analyser.context ? a.analyser.context.sampleRate : 0);
       var noteEl = el('tuner-note');
       var centsEl = el('tuner-cents');
       var needle = el('tuner-needle');
@@ -494,6 +498,9 @@
         noteEl.textContent = info.name;
         centsEl.textContent = (info.cents > 8 ? t('Sharp') : info.cents < -8 ? t('Flat') : t('In tune')) + ' · ' + (info.cents > 0 ? '+' : '') + info.cents + '¢';
         needle.style.left = (50 + info.cents) + '%';
+      } else if (centsEl && needle && now - a.startedAt > 4000) {
+        centsEl.textContent = t('No pitch detected — try closer or louder.');
+        needle.style.left = '50%';
       }
     }
     a.raf = requestAnimationFrame(tunerLoop);
@@ -502,25 +509,51 @@
   function startTuner() {
     if (P.tuner.active) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showTunerError(t('Microphone unavailable'));
+      showTunerError(t('Microphone access is not available in this browser. Use the secure live site and allow microphone access.'));
       return;
     }
     var requestId = ++tunerRequestId;
     showTunerStatus(t('Requesting microphone…'));
-    setTimeout(function () {
-      if (requestId === tunerRequestId && !P.tuner.active) showTunerError(t('Microphone unavailable'));
-    }, 10000);
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
-      .then(function (stream) {
+    var settled = false;
+    var timer = null;
+    var request = navigator.mediaDevices.getUserMedia({ audio: true })
+      .then(function (stream) { return { stream: stream }; }, function (err) { return { error: err }; })
+      .then(function (result) {
+        if (settled) {
+          if (result && result.stream) result.stream.getTracks().forEach(function (track) { track.stop(); });
+          return null;
+        }
+        settled = true;
+        if (timer) clearTimeout(timer);
+        return result;
+      });
+    var timeout = new Promise(function (resolve) {
+      timer = setTimeout(function () { if (!settled) { settled = true; resolve(null); } }, 8000);
+    });
+    Promise.race([request, timeout]).then(function (result) {
         if (requestId !== tunerRequestId) {
-          stream.getTracks().forEach(function (track) { track.stop(); });
+          if (result && result.stream) result.stream.getTracks().forEach(function (track) { track.stop(); });
           return;
         }
+        if (!result) { showTunerError(t('No microphone response — check permission and try again.')); return; }
+        if (result.error) {
+          var name = result.error && result.error.name;
+          if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+            showTunerError(t('Microphone permission denied — allow it in your browser, then try again.'));
+          } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+            showTunerError(t('No microphone found — connect one and try again.'));
+          } else {
+            showTunerError(t('Microphone unavailable on this device.'));
+          }
+          return;
+        }
+        var stream = result.stream;
+        if (!stream) { showTunerError(t('Microphone unavailable on this device.')); return; }
         var ctx = Audio.init();
         if (!ctx) { stream.getTracks().forEach(function (track) { track.stop(); }); return; }
         var source = ctx.createMediaStreamSource(stream);
         var analyser = ctx.createAnalyser();
-        analyser.fftSize = 1024;
+        analyser.fftSize = 2048;
         source.connect(analyser);
         P.tuner = {
           active: true,
@@ -529,12 +562,12 @@
           analyser: analyser,
           buffer: new Float32Array(analyser.fftSize),
           raf: null,
-          lastUpdate: 0
+          lastUpdate: 0,
+          startedAt: Date.now()
         };
         renderWidget();
         tunerLoop();
-      })
-      .catch(function () { if (requestId === tunerRequestId) showTunerError(t('Microphone unavailable')); });
+      });
   }
 
   function showTunerStatus(message) {
