@@ -4,7 +4,7 @@
 
 'use strict';
 
-var CACHE = 'preludio-ukulele-v10';
+var CACHE = 'preludio-ukulele-v11';
 
 var ASSETS = [
   './',
@@ -23,6 +23,7 @@ var ASSETS = [
   './js/practice.js',
   './js/app.js',
   './images/instruments/fretboard.jpg',
+  './images/instruments/ukulele-parts.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

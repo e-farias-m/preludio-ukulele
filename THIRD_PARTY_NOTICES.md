@@ -24,6 +24,13 @@ Audit date: 2026-11-28.
 - No copyright metadata is embedded in the file. No third-party image licence or attribution obligation is identified.
 - As with other AI-generated artwork, copyright protection for the output may vary by jurisdiction; it is provided as-is and is not represented as third-party licensed material.
 
+### Ukulele parts illustration (`images/instruments/ukulele-parts.svg`)
+
+- Source: Wikimedia Commons, `File:Ukulele.svg` — https://commons.wikimedia.org/wiki/File:Ukulele.svg
+- Original: Open Clip Art Library, by Deluge — http://openclipart.org/detail/65887
+- Licence: CC0 1.0 Universal Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/). The source page also states the work was released into the public domain by the Open Clip Art Library. No attribution is required; this notice is provided for transparency.
+- Bundled locally for offline use; numbered callout markers are drawn by the app as an overlay, not in the source file.
+
 ### Logo and app icons
 
 - Created for Preludio. No third-party image licence applies. The `UKULELE` wordmark label is set in Outfit (SIL OFL 1.1) and rasterised; no font file is bundled.

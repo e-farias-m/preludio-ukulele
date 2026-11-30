@@ -1447,11 +1447,23 @@
   function renderParts() {
     var lesson = lessonById('parts');
     var parts = (lesson && lesson.parts) ? lesson.parts : [];
+    var markers = [
+      { n: 1, left: 52, top: 8 }, { n: 2, left: 22, top: 10 }, { n: 3, left: 50, top: 20 },
+      { n: 4, left: 50, top: 31 }, { n: 5, left: 50, top: 42 }, { n: 6, left: 50, top: 60 },
+      { n: 7, left: 24, top: 84 }, { n: 8, left: 50, top: 71 }, { n: 9, left: 50, top: 89 }
+    ];
+    var diagram = '<div class="parts-diagram" role="img" aria-label="' + esc(t('A ukulele with nine numbered parts')) + '">';
+    diagram += '<img src="images/instruments/ukulele-parts.svg" alt="">';
+    markers.forEach(function (m) {
+      diagram += '<span class="part-marker" style="left:' + m.left + '%;top:' + m.top + '%">' + m.n + '</span>';
+    });
+    diagram += '</div>';
     var html = '<div class="screen parts-screen">';
     html += '<header class="app-header"><button class="icon-btn" data-action="back-map" aria-label="' + esc(t('Back')) + '">←</button><div class="header-title">' + esc(t('Meet your ukulele')) + '</div><div class="header-spacer"></div></header>';
     html += '<div class="lesson-body">';
     html += '<h1 class="lesson-title">' + esc(t('Meet your ukulele')) + '</h1>';
     html += '<p class="lesson-desc">' + esc(t('Before you play, get to know the nine parts of your ukulele. Each one has a job when you play.')) + '</p>';
+    html += diagram;
     html += '<ol class="parts-list">';
     parts.forEach(function (part, i) {
       html += '<li class="parts-item"><span class="step-num">' + (i + 1) + '</span><div><strong>' + esc(readyText(part.name)) + '</strong><p>' + esc(readyText(part.text)) + '</p></div></li>';
