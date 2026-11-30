@@ -1347,9 +1347,9 @@
     html += '<header class="app-header"><button class="icon-btn" data-action="close-settings" aria-label="' + esc(t('Back')) + '">←</button><div class="header-title">' + t('Settings') + '</div><div class="header-spacer"></div></header>';
     html += '<div class="lesson-body settings-body">';
     html += '<div class="settings-section"><h2>' + t('Language') + '</h2><div class="lang-buttons">';
-    html += langBtn('en', 'English');
-    html += langBtn('pt', 'Português (BR)');
-    html += langBtn('fr', 'Français (CA)');
+    html += langBtn('en', 'English (Canada)');
+    html += langBtn('pt', 'Português (Brasil)');
+    html += langBtn('fr', 'Français (Canada)');
     html += '</div></div>';
     html += '<div class="settings-section"><h2>' + t('Appearance') + '</h2>';
     html += '<button class="btn secondary wide" data-action="toggle-theme">' +
