@@ -23,7 +23,8 @@
       activity: {},
       weeklyGoal: 60,
       tourSeen: false,
-      firstSoundSeen: false
+      firstSoundSeen: false,
+      readySeen: false
     };
   }
 
@@ -60,7 +61,8 @@
         activity: data.activity && typeof data.activity === 'object' ? data.activity : {},
         weeklyGoal: Number(data.weeklyGoal) > 0 ? Number(data.weeklyGoal) : 60,
         tourSeen: !!data.tourSeen,
-        firstSoundSeen: !!data.firstSoundSeen
+        firstSoundSeen: !!data.firstSoundSeen,
+        readySeen: !!data.readySeen
       };
     } catch (e) {
       return defaultState();
@@ -249,6 +251,14 @@
     save();
   }
 
+  function hasSeenReady() { return !!state.readySeen; }
+  function markReadySeen() {
+    if (state.readySeen) return false;
+    state.readySeen = true;
+    save();
+    return true;
+  }
+
   var BADGE_TESTS = [
     { id: 'first-sound', test: function () { return state.firstSoundSeen; } },
     { id: 'first-lesson', test: function () { return getCompletedCount() >= 1; } },
@@ -310,6 +320,8 @@
     setWeeklyGoal: setWeeklyGoal,
     hasSeenTour: hasSeenTour,
     markTourSeen: markTourSeen,
+    hasSeenReady: hasSeenReady,
+    markReadySeen: markReadySeen,
     getBadges: getBadges,
     getBadgeDates: getBadgeDates,
     getDigestSeen: getDigestSeen,
