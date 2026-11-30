@@ -475,7 +475,7 @@
   // ── TOUR / REFERENCE ────────────────────────────────────────────────
   var TOUR_SLIDES = [
     { title: 'Welcome to Preludio Ukulele', text: 'A one-minute tour to show you how everything fits together.', art: '♪' },
-    { title: 'Follow your lesson path', text: 'Start at the top. Each lesson unlocks the next one, so you always know what to practise.', art: '🗺️' },
+    { title: 'Follow your lesson path', text: 'Start at the top. Each lesson unlocks the next one, so you always know what to practice.', art: '🗺️' },
     { title: 'See it, then check it', text: 'Every note and chord has a clear picture on the fretboard, followed by a quick check.', art: 'fret' },
     { title: 'Play it yourself', text: 'Hear the model, then play it on your own ukulele. Tap “I played it” when you are ready.', art: '🎶' },
     { title: 'Practice and tools', text: 'Timed games, a metronome, a tuner, and a chord chart are one tap away.', art: '🎯' },
