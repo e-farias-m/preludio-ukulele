@@ -1448,9 +1448,9 @@
     var lesson = lessonById('parts');
     var parts = (lesson && lesson.parts) ? lesson.parts : [];
     var markers = [
-      { n: 1, left: 52, top: 8 }, { n: 2, left: 22, top: 10 }, { n: 3, left: 50, top: 20 },
-      { n: 4, left: 50, top: 31 }, { n: 5, left: 50, top: 42 }, { n: 6, left: 50, top: 60 },
-      { n: 7, left: 24, top: 84 }, { n: 8, left: 50, top: 71 }, { n: 9, left: 50, top: 89 }
+      { n: 1, left: 8, top: 48 }, { n: 2, left: 10, top: 78 }, { n: 3, left: 20, top: 50 },
+      { n: 4, left: 31, top: 50 }, { n: 5, left: 42, top: 50 }, { n: 6, left: 60, top: 50 },
+      { n: 7, left: 84, top: 76 }, { n: 8, left: 71, top: 50 }, { n: 9, left: 89, top: 50 }
     ];
     var diagram = '<div class="parts-diagram" role="img" aria-label="' + esc(t('A ukulele with nine numbered parts')) + '">';
     diagram += '<img src="images/instruments/ukulele-parts.svg" alt="">';

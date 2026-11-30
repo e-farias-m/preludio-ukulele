@@ -1172,8 +1172,8 @@ button { font: inherit; color: inherit; }
 [data-theme="dark"] .ready-card.done .ready-icon { background: #172b22; }
 
 /* ── PARTS LESSON & CHORD DRILLS ─────────────────────────────────────────── */
-.parts-diagram { position: relative; width: 100%; max-width: 200px; margin: 0 auto 18px; }
-.parts-diagram img { width: 100%; height: auto; display: block; }
+.parts-diagram { position: relative; width: 100%; max-width: 520px; margin: 0 auto 18px; aspect-ratio: 1002 / 316; container-type: inline-size; }
+.parts-diagram img { position: absolute; left: 50%; top: 50%; width: calc(100cqw * 316 / 1002); height: auto; display: block; transform: translate(-50%, -50%) rotate(-90deg); }
 .part-marker {
   position: absolute; transform: translate(-50%, -50%);
   width: 24px; height: 24px; border-radius: 50%;
