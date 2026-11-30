@@ -331,6 +331,9 @@
     html += '<div class="hub-section-title">' + esc(t('Timed games')) + '</div>';
     html += '<div class="sprint-cards">' + gameCard('note', 'Name the note on the fretboard, fast.') + gameCard('chord', 'Name the chord shape, fast.') + '</div>';
     html += '<p class="hint">' + esc(t('Your drills will favour the notes and chords you miss most.')) + '</p>';
+    html += '<div class="hub-section-title">' + esc(t('Chord changes')) + '</div>';
+    html += '<div class="sprint-cards"><button class="sprint-card" data-action="open-chord-drills">' +
+      '<span class="sprint-card-title">' + esc(t('Chord changes')) + '</span><span class="sprint-card-sub">' + esc(t('Practice C–Am, C–F, C–G7, C–G and four-chord loops on the beat.')) + '</span></button></div>';
     html += '<div class="hub-section-title">' + esc(t('Tools')) + '</div>';
     html += '<div class="sprint-cards">';
     html += toolCard('metro', 'Metronome', 'Keep a steady beat with synthesized clicks.', '🥁');

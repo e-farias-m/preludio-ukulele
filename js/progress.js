@@ -24,7 +24,8 @@
       weeklyGoal: 60,
       tourSeen: false,
       firstSoundSeen: false,
-      readySeen: false
+      readySeen: false,
+      drills: {}
     };
   }
 
@@ -62,7 +63,8 @@
         weeklyGoal: Number(data.weeklyGoal) > 0 ? Number(data.weeklyGoal) : 60,
         tourSeen: !!data.tourSeen,
         firstSoundSeen: !!data.firstSoundSeen,
-        readySeen: !!data.readySeen
+        readySeen: !!data.readySeen,
+        drills: data.drills && typeof data.drills === 'object' ? data.drills : {}
       };
     } catch (e) {
       return defaultState();
@@ -158,8 +160,23 @@
       if (list[i].id === id) { index = i; break; }
     }
     if (index === -1) return false;
+    if (list[index].type === 'song' && !coreDrillsDone()) return false;
     if (index === 0) return true;
     return isCompleted(list[index - 1].id);
+  }
+
+  var CORE_DRILLS = ['c-am', 'c-f', 'c-g7', 'c-g'];
+  function hasDrill(id) { return !!(state.drills && state.drills[id]); }
+  function markDrill(id) {
+    if (!state.drills) state.drills = {};
+    if (state.drills[id]) return false;
+    state.drills[id] = true;
+    save();
+    return true;
+  }
+  function coreDrillsDone() {
+    for (var i = 0; i < CORE_DRILLS.length; i++) if (!hasDrill(CORE_DRILLS[i])) return false;
+    return true;
   }
 
   function getNextLesson() {
@@ -322,6 +339,9 @@
     markTourSeen: markTourSeen,
     hasSeenReady: hasSeenReady,
     markReadySeen: markReadySeen,
+    hasDrill: hasDrill,
+    markDrill: markDrill,
+    coreDrillsDone: coreDrillsDone,
     getBadges: getBadges,
     getBadgeDates: getBadgeDates,
     getDigestSeen: getDigestSeen,

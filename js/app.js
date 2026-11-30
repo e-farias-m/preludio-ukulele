@@ -18,6 +18,7 @@
     lastXp: 0,
     lastWasFirst: false,
     tourSlide: 0,
+    drill: null,
     showReference: null,
     micGatePassed: false,
     gateBypassed: false,
@@ -112,11 +113,13 @@
     return isChord(lesson) ? lesson.title : t(lesson.title);
   }
   function lessonIcon(lesson) {
+    if (lesson && lesson.type === 'parts') return '🧩';
     if (isChord(lesson)) return lesson.chord;
     if (isSong(lesson)) return '♫';
     return t(lesson.note);
   }
   function lessonIconClass(lesson) {
+    if (lesson && lesson.type === 'parts') return 'note';
     return isChord(lesson) ? 'chord' : (isSong(lesson) ? 'song' : 'note');
   }
 
@@ -137,7 +140,7 @@
     if (skip) skip.textContent = t('Skip to content');
     var fixedLogo = document.getElementById('app-logo-fixed');
     if (fixedLogo) {
-      fixedLogo.style.display = (APP.screen === 'map' || APP.screen === 'first-sound' || APP.screen === 'ready') ? 'none' : 'block';
+      fixedLogo.style.display = (APP.screen === 'map' || APP.screen === 'first-sound' || APP.screen === 'ready' || APP.screen === 'parts' || APP.screen === 'drill-list' || APP.screen === 'drill') ? 'none' : 'block';
       var src = logoSrc();
       if (fixedLogo.getAttribute('src') !== src) fixedLogo.setAttribute('src', src);
     }
@@ -145,6 +148,9 @@
     else if (APP.screen === 'lesson') app.innerHTML = renderLesson();
     else if (APP.screen === 'first-sound') app.innerHTML = renderFirstSound();
     else if (APP.screen === 'ready') app.innerHTML = renderReady();
+    else if (APP.screen === 'parts') app.innerHTML = renderParts();
+    else if (APP.screen === 'drill-list') app.innerHTML = renderDrillList();
+    else if (APP.screen === 'drill') app.innerHTML = renderDrill();
     else if (APP.screen === 'settings') app.innerHTML = renderSettings();
     else if (APP.screen === 'hub') app.innerHTML = Practice.renderHub();
     else if (APP.screen === 'game') app.innerHTML = Practice.renderGame();
@@ -250,6 +256,51 @@
   function readyStepTitle(step) { return [step[0], step[2], step[4]]; }
   function readyStepText(step) { return [step[1], step[3], step[5]]; }
   function readyChapter(id) { return READY_CHAPTERS[id] || READY_CHAPTERS['ukulele']; }
+
+  // ── CHORD CHANGE DRILLS ────────────────────────────────────────────────
+  var DRILL_UI = {
+    title: ['Chord changes', 'Trocas de acordes', 'Changements d’accords'],
+    intro: ['Changing chords is what turns practice into a song. Each drill counts you in, holds each chord for four beats, then gives you time to move. Slow the tempo whenever you need it.',
+            'Trocar acordes é o que transforma o estudo em música. Cada exercício conta o tempo, mantém cada acorde por quatro batidas e depois dá tempo para mudar. Diminua o andamento quando precisar.',
+            'Changer d’accord, c’est ce qui transforme l’exercice en chanson. Chaque exercice vous compte, maintient chaque accord quatre temps, puis vous laisse le temps de bouger. Ralentissez quand vous voulez.'],
+    round1: ['4 beats to move', '4 tempos para mudar', '4 temps pour changer'],
+    round2: ['2 beats to move', '2 tempos para mudar', '2 temps pour changer'],
+    round3: ['No pause', 'Sem pausa', 'Sans pause'],
+    countIn: ['Count-in', 'Contagem', 'Décompte'],
+    clean: ['I played it cleanly', 'Toquei sem erros', 'J’ai joué sans faute'],
+    needRun: ['Play a full loop first', 'Toque um ciclo completo primeiro', 'Jouez d’abord un cycle complet'],
+    slower: ['Slower', 'Mais lento', 'Plus lent'],
+    faster: ['Faster', 'Mais rápido', 'Plus rapide'],
+    start: ['Start', 'Começar', 'Démarrer'],
+    stop: ['Stop', 'Parar', 'Arrêter'],
+    done: ['Done', 'Concluído', 'Terminé'],
+    switchLabel: ['Move', 'Mudar', 'Bouger']
+  };
+  var DRILLS = [
+    { id: 'c-am', title: ['C ↔ Am', 'C ↔ Am', 'C ↔ Am'], desc: ['Two shapes that share a finger position. Keep your place on the G string as you swap.', 'Dois acordes que compartilham uma posição. Mantenha o dedo na corda G ao trocar.', 'Deux formes qui partagent une position. Gardez votre doigt sur la corde G en changeant.'], chords: ['C', 'Am'], core: true },
+    { id: 'c-f', title: ['C ↔ F', 'C ↔ F', 'C ↔ F'], desc: ['Your middle finger stays put; add your index finger for F.', 'O dedo médio fica parado; acrescente o indicador para F.', 'Votre majeur reste en place ; ajoutez l’index pour F.'], chords: ['C', 'F'], core: true },
+    { id: 'c-g7', title: ['C ↔ G7', 'C ↔ G7', 'C ↔ G7'], desc: ['One finger becomes three. Keep the open G string clear.', 'Um dedo vira três. Deixe a corda G solta soar.', 'Un doigt devient trois. Laissez la corde G à vide résonner.'], chords: ['C', 'G7'], core: true },
+    { id: 'c-g', title: ['C ↔ G', 'C ↔ G', 'C ↔ G'], desc: ['Swap the single finger for the three-finger G shape.', 'Troque o acorde de um dedo pela forma de três dedos de G.', 'Remplacez l’accord à un doigt par la forme G à trois doigts.'], chords: ['C', 'G'], core: true },
+    { id: 'c-am-f-g', title: ['C – Am – F – G', 'C – Am – F – G', 'C – Am – F – G'], desc: ['The four-chord loop. Lift early so your strumming hand never stops.', 'O ciclo de quatro acordes. Levante o dedo antes para a mão da batida nunca parar.', 'La boucle de quatre accords. Levez tôt pour que la main ne s’arrête jamais.'], chords: ['C', 'Am', 'F', 'G'], core: false },
+    { id: 'c-g-am-f', title: ['C – G – Am – F', 'C – G – Am – F', 'C – G – Am – F'], desc: ['The same four chords in a different order. Keep the beat even.', 'Os mesmos quatro acordes em outra ordem. Mantenha o tempo constante.', 'Les mêmes quatre accords dans un autre ordre. Gardez un tempo régulier.'], chords: ['C', 'G', 'Am', 'F'], core: false }
+  ];
+  var DRILL_START_BPM = 72;
+  function drillById(id) {
+    for (var i = 0; i < DRILLS.length; i++) if (DRILLS[i].id === id) return DRILLS[i];
+    return DRILLS[0];
+  }
+  function drillSequence(drill, stage) {
+    var switchBeats = stage === 0 ? 4 : stage === 1 ? 2 : 0;
+    var seq = [];
+    for (var round = 0; round < 2; round++) {
+      for (var i = 0; i < drill.chords.length; i++) {
+        seq.push({ chord: drill.chords[i], beats: 4 });
+        if (switchBeats) seq.push({ chord: null, beats: switchBeats });
+      }
+    }
+    return seq;
+  }
+
   // ── MAP ────────────────────────────────────────────────────────────────
   function renderMap() {
     var next = Progress.getNextLesson();
@@ -340,7 +391,7 @@
         html += '<span class="node-copy"><span class="node-title">' + esc(lessonTitle(lesson)) + '</span><span class="node-desc">' + esc(t(lesson.description)) + '</span></span>';
         html += '<span class="node-status">' + (unlocked ? (completedLesson ? starsHtml(stars) : '<span class="node-go">›</span>') : lockSvg()) + '</span>';
         html += '</button>';
-        if (unlocked) html += '<button class="node-reference" data-action="open-reference" data-id="' + lesson.id + '" aria-label="' + esc(t('View reference')) + '">👁</button>';
+        if (unlocked && lesson.type !== 'parts') html += '<button class="node-reference" data-action="open-reference" data-id="' + lesson.id + '" aria-label="' + esc(t('View reference')) + '">👁</button>';
         html += '</div>';
       });
       html += '</div></section>';
@@ -682,8 +733,14 @@
     stopCountIn();
     Practice.stopAll();
     stopPlayGate();
+    stopDrill();
     APP.showReference = null;
     APP.lessonId = id;
+    if (lesson.type === 'parts') {
+      APP.screen = 'parts';
+      render();
+      return;
+    }
     APP.phase = 'present';
     APP.quiz = null;
     APP.wrongCount = 0;
@@ -699,6 +756,7 @@
     stopCountIn();
     Practice.stopAll();
     stopPlayGate();
+    stopDrill();
     APP.screen = 'map';
     APP.lessonId = null;
     APP.showReference = null;
@@ -1385,6 +1443,122 @@
     return html;
   }
 
+  // ── PARTS LESSON ──────────────────────────────────────────────────────
+  function renderParts() {
+    var lesson = lessonById('parts');
+    var parts = (lesson && lesson.parts) ? lesson.parts : [];
+    var html = '<div class="screen parts-screen">';
+    html += '<header class="app-header"><button class="icon-btn" data-action="back-map" aria-label="' + esc(t('Back')) + '">←</button><div class="header-title">' + esc(t('Meet your ukulele')) + '</div><div class="header-spacer"></div></header>';
+    html += '<div class="lesson-body">';
+    html += '<h1 class="lesson-title">' + esc(t('Meet your ukulele')) + '</h1>';
+    html += '<p class="lesson-desc">' + esc(t('Before you play, get to know the nine parts of your ukulele. Each one has a job when you play.')) + '</p>';
+    html += '<ol class="parts-list">';
+    parts.forEach(function (part, i) {
+      html += '<li class="parts-item"><span class="step-num">' + (i + 1) + '</span><div><strong>' + esc(readyText(part.name)) + '</strong><p>' + esc(readyText(part.text)) + '</p></div></li>';
+    });
+    html += '</ol></div>';
+    html += '<div class="action-bar"><button class="btn primary wide" data-action="parts-done">' + esc(t('Done')) + '</button></div>';
+    html += '</div>';
+    return html;
+  }
+
+  // ── CHORD DRILL SCREENS ────────────────────────────────────────────────
+  function stopDrill() {
+    if (APP.drill && APP.drill.timer) { clearInterval(APP.drill.timer); APP.drill.timer = null; }
+    if (APP.drill) APP.drill.running = false;
+  }
+
+  function renderDrillList() {
+    var cards = DRILLS.map(function (d) {
+      var done = Progress.hasDrill(d.id);
+      return '<button class="drill-card' + (done ? ' done' : '') + '" data-action="open-chord-drill" data-drill="' + d.id + '">' +
+        '<span class="drill-check">' + (done ? '✓' : '♪') + '</span>' +
+        '<span class="drill-copy"><strong>' + esc(readyText(d.title)) + '</strong><small>' + esc(readyText(d.desc)) + '</small></span>' +
+        '<span class="drill-arrow">›</span></button>';
+    }).join('');
+    var html = '<div class="screen drill-list-screen">';
+    html += '<header class="app-header"><button class="icon-btn" data-action="back-map" aria-label="' + esc(t('Back')) + '">←</button><div class="header-title">' + esc(readyText(DRILL_UI.title)) + '</div><div class="header-spacer"></div></header>';
+    html += '<div class="lesson-body">';
+    html += '<div class="kicker">' + esc(t('Practice')) + '</div>';
+    html += '<h1 class="lesson-title">' + esc(readyText(DRILL_UI.title)) + '</h1>';
+    html += '<p class="lesson-desc">' + esc(readyText(DRILL_UI.intro)) + '</p>';
+    if (!Progress.coreDrillsDone()) {
+      html += '<div class="drill-notice">' + esc(t('Finish the four two-chord drills to unlock songs.')) + '</div>';
+    }
+    html += '<div class="drill-list">' + cards + '</div>';
+    html += '</div></div>';
+    return html;
+  }
+
+  function updateDrillUI() {
+    var d = APP.drill;
+    if (!d) return;
+    var current = document.getElementById('drill-current');
+    var seq = d.seq || [];
+    var step = seq[d.index];
+    if (current) current.textContent = d.countIn > 0 ? String(d.countIn) : (step && step.chord ? step.chord : readyText(DRILL_UI.switchLabel));
+    var beats = document.getElementById('drill-beats');
+    if (beats) {
+      var marks = beats.querySelectorAll('.drill-beat');
+      for (var i = 0; i < marks.length; i++) marks[i].classList.toggle('active', d.countIn === 0 && i === d.beat % 4);
+    }
+    var progress = document.getElementById('drill-progress');
+    if (progress) progress.textContent = d.ran ? readyText(DRILL_UI.done) : '';
+    var doneBtn = document.getElementById('drill-done-btn');
+    if (doneBtn) doneBtn.disabled = !(d.ran && d.stage === 0 && d.bpm === DRILL_START_BPM);
+    var bpm = document.getElementById('drill-bpm');
+    if (bpm) bpm.textContent = String(d.bpm);
+    var startBtn = document.getElementById('drill-start-btn');
+    if (startBtn) startBtn.textContent = readyText(d.running ? DRILL_UI.stop : DRILL_UI.start);
+  }
+
+  function drillTick() {
+    var d = APP.drill;
+    if (!d || !d.running) return;
+    Audio.click((d.countIn > 0 ? d.countIn : d.beat) % 4 === 0, 0.02);
+    if (d.countIn > 0) { d.countIn--; updateDrillUI(); return; }
+    var step = d.seq[d.index];
+    if (!step) { stopDrill(); d.ran = true; updateDrillUI(); return; }
+    if (d.beat >= step.beats) { d.index++; d.beat = 0; updateDrillUI(); return; }
+    d.beat++;
+    updateDrillUI();
+  }
+
+  function startDrill() {
+    var d = APP.drill;
+    if (!d || d.running) return;
+    Audio.init();
+    d.seq = drillSequence(drillById(d.id), d.stage);
+    d.index = 0; d.beat = 0; d.countIn = 4; d.ran = false; d.running = true;
+    d.timer = setInterval(drillTick, 60000 / d.bpm);
+    drillTick();
+    updateDrillUI();
+  }
+
+  function renderDrill() {
+    var d = APP.drill;
+    var drill = drillById(d.id);
+    var stages = [DRILL_UI.round1, DRILL_UI.round2, DRILL_UI.round3].map(function (label, i) {
+      return '<button class="tool-pill' + (i === d.stage ? ' active' : '') + '" data-action="drill-stage" data-stage="' + i + '">' + esc(readyText(label)) + '</button>';
+    }).join('');
+    var beats = '';
+    for (var i = 0; i < 4; i++) beats += '<span class="drill-beat' + (i === 0 ? ' downbeat' : '') + '"></span>';
+    var html = '<div class="screen drill-screen">';
+    html += '<header class="app-header"><button class="icon-btn" data-action="drill-back" aria-label="' + esc(t('Back')) + '">←</button><div class="header-title">' + esc(readyText(drill.title)) + '</div><div class="header-spacer"></div></header>';
+    html += '<div class="lesson-body">';
+    html += '<h1 class="lesson-title">' + esc(readyText(drill.title)) + '</h1>';
+    html += '<p class="lesson-desc">' + esc(readyText(drill.desc)) + '</p>';
+    html += '<div class="drill-stages">' + stages + '</div>';
+    html += '<div class="drill-stage"><span class="drill-kicker">' + esc(readyText(DRILL_UI.countIn)) + '</span><div class="drill-current" id="drill-current">4</div><div class="drill-beats" id="drill-beats">' + beats + '</div></div>';
+    html += '<div class="metro-row"><button class="tool-step" data-action="drill-bpm-down" aria-label="' + esc(readyText(DRILL_UI.slower)) + '">−</button><span class="metro-value"><span id="drill-bpm">' + d.bpm + '</span> ' + esc(t('BPM')) + '</span><button class="tool-step" data-action="drill-bpm-up" aria-label="' + esc(readyText(DRILL_UI.faster)) + '">+</button></div>';
+    html += '<div class="tool-actions"><button class="btn secondary btn-small" id="drill-start-btn" data-action="drill-toggle">' + esc(readyText(d.running ? DRILL_UI.stop : DRILL_UI.start)) + '</button></div>';
+    html += '<div class="drill-progress" id="drill-progress"></div>';
+    html += '</div>';
+    html += '<div class="action-bar"><button class="btn primary wide" id="drill-done-btn" data-action="drill-done" disabled>' + esc(readyText(DRILL_UI.clean)) + '</button></div>';
+    html += '</div>';
+    return html;
+  }
+
   // ── ONBOARDING ─────────────────────────────────────────────────────────
   function startOnboardingTour() {
     if (!Progress.hasSeenTour()) {
@@ -1539,6 +1713,47 @@
     else if (action === 'close-first-sound') goMap();
     else if (action === 'open-ready') { APP.screen = 'ready'; render(); }
     else if (action === 'close-ready') goMap();
+    else if (action === 'parts-done') {
+      var result = Progress.completeLesson('parts', 3);
+      showToast((result.first ? t('Lesson complete!') : t('Review complete!')) + (result.xpGain > 0 ? ' +' + result.xpGain + ' XP' : ''));
+      goMap();
+    }
+    else if (action === 'open-chord-drills') { APP.screen = 'drill-list'; render(); }
+    else if (action === 'open-chord-drill') {
+      stopDrill();
+      APP.drill = { id: target.getAttribute('data-drill') || 'c-am', bpm: DRILL_START_BPM, stage: 0, seq: [], index: 0, beat: 0, countIn: 4, ran: false, running: false, timer: null };
+      APP.screen = 'drill';
+      render();
+    }
+    else if (action === 'drill-back') { stopDrill(); APP.screen = 'drill-list'; render(); }
+    else if (action === 'drill-toggle') { if (APP.drill && APP.drill.running) stopDrill(); else startDrill(); updateDrillUI(); }
+    else if (action === 'drill-bpm-up' || action === 'drill-bpm-down') {
+      if (APP.drill) {
+        APP.drill.bpm = Math.max(40, Math.min(160, APP.drill.bpm + (action === 'drill-bpm-up' ? 4 : -4)));
+        if (APP.drill.running) { stopDrill(); startDrill(); }
+        updateDrillUI();
+      }
+    }
+    else if (action === 'drill-stage') {
+      if (APP.drill) {
+        stopDrill();
+        APP.drill.stage = Number(target.getAttribute('data-stage')) || 0;
+        APP.drill.ran = false;
+        render(true);
+      }
+    }
+    else if (action === 'drill-done') {
+      if (APP.drill) {
+        var doneDrill = APP.drill.id;
+        stopDrill();
+        if (Progress.markDrill(doneDrill)) {
+          Progress.addXp(10);
+          showToast(t('Nice work! +10 XP'));
+        }
+        APP.screen = 'drill-list';
+        render();
+      }
+    }
     else if (action === 'ready-done') {
       if (Progress.markReadySeen()) {
         Progress.addXp(10);

@@ -1170,3 +1170,41 @@ button { font: inherit; color: inherit; }
 .ready-card.done .ready-status { color: var(--success); }
 .ready-screen .first-sound-steps { max-width: 520px; }
 [data-theme="dark"] .ready-card.done .ready-icon { background: #172b22; }
+
+/* ── PARTS LESSON & CHORD DRILLS ─────────────────────────────────────────── */
+.parts-list, .first-sound-steps { list-style: none; display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 520px; }
+.parts-item, .first-sound-steps .first-sound-step {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px; border: 1px solid var(--border); border-radius: 14px;
+  background: var(--surface); text-align: left;
+}
+.parts-item strong, .first-sound-steps strong { font-size: 14px; }
+.parts-item p, .first-sound-steps p { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+.step-num { flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
+.drill-notice { width: 100%; max-width: 520px; padding: 12px 14px; margin-bottom: 16px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; text-align: center; }
+.drill-list { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 520px; }
+.drill-card {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; padding: 14px; border-radius: 14px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--fg);
+  font: inherit; text-align: left; cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
+}
+.drill-card:hover { border-color: var(--accent); box-shadow: 0 4px 14px rgba(0, 0, 0, .06); }
+.drill-card.done { border-color: var(--success); }
+.drill-check { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; }
+.drill-card.done .drill-check { background: #e6f4ea; color: var(--success); }
+.drill-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.drill-copy strong { font-size: 15px; font-weight: 800; }
+.drill-copy small { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.drill-arrow { font-size: 22px; color: var(--muted); }
+.drill-stages { display: flex; gap: 8px; margin: 16px 0; flex-wrap: wrap; justify-content: center; }
+.drill-stage { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); min-width: 240px; }
+.drill-kicker { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .13em; color: var(--accent); }
+.drill-current { font-size: 46px; font-weight: 800; line-height: 1; }
+.drill-beats { display: flex; gap: 8px; }
+.drill-beat { width: 12px; height: 12px; border-radius: 50%; background: var(--border); transition: background .1s, transform .1s; }
+.drill-beat.downbeat { background: var(--accent-soft); }
+.drill-beat.active { background: var(--accent); transform: scale(1.25); }
+.drill-progress { min-height: 18px; margin-top: 12px; font-size: 12px; font-weight: 700; color: var(--success); }
+[data-theme="dark"] .drill-card.done .drill-check { background: #172b22; }

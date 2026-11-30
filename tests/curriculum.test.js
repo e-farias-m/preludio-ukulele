@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const C = require('../js/curriculum.js');
 
 test('curriculum has a complete, unique lesson path', () => {
-  assert.equal(C.flatLessons.length, 34);
+  assert.equal(C.flatLessons.length, 35);
   const ids = C.flatLessons.map(l => l.id);
   assert.equal(new Set(ids).size, ids.length);
   C.flatLessons.forEach((l, i) => assert.equal(l.index, i));

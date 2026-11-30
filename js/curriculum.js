@@ -29,6 +29,28 @@ const CURRICULUM = {
 
   units: [
     {
+      id: 'meet-ukulele',
+      title: 'Meet your ukulele',
+      subtitle: 'Nine parts, one instrument',
+      lessons: [
+        { id: 'parts', type: 'parts', title: 'Meet your ukulele',
+          description: 'Learn the nine parts of your ukulele and what each one does.',
+          prompt: 'Read through the parts, then tap Done.',
+          parts: [
+            { name: ['Headstock', 'Cabeça', 'Tête'], text: ['The end past the neck. It holds the tuning pegs.', 'A extremidade depois do braço. É onde ficam as cravetas.', 'L’extrémité après le manche. Elle porte les chevilles.'] },
+            { name: ['Tuning pegs', 'Cravetas', 'Chevilles'], text: ['Turn a peg to tighten or loosen its string. Get to G–C–E–A before you play.', 'Gire uma craveta para apertar ou afrouxar a corda. Afine G–C–E–A antes de tocar.', 'Tournez une cheville pour serrer ou détendre sa corde. Accordez G–C–E–A avant de jouer.'] },
+            { name: ['Nut', 'Capo de estojo', 'Sillet'], text: ['The small bar where the strings leave the headstock. An open string rings from here.', 'A pequena barra onde as cordas saem da cabeça. Uma corda solta soa a partir daqui.', 'La petite barre où les cordes quittent la tête. Une corde à vide résonne à partir de là.'] },
+            { name: ['Frets', 'Trastes', 'Frettes'], text: ['The metal bars across the neck. Count the spaces from the nut to find a fret.', 'As barras de metal ao longo do braço. Conte os espaços a partir do capo para encontrar um traste.', 'Les barres de métal sur le manche. Comptez les espaces depuis le sillet pour trouver une frette.'] },
+            { name: ['Neck and fretboard', 'Braço e escala', 'Manche et touche'], text: ['The long part your fretting hand holds. Its flat face is where your fingers press.', 'A parte longa que sua mão segura. A face plana é onde os dedos pressionam.', 'La longue partie tenue par votre main. Sa face plate est là où vos doigts appuient.'] },
+            { name: ['Strings', 'Cordas', 'Cordes'], text: ['Four of them: G, C, E and A, from the one nearest you to the one nearest the floor.', 'Quatro: G, C, E e A, da mais próxima de você até a mais próxima do chão.', 'Quatre : G, C, E et A, de la plus proche de vous à la plus proche du sol.'] },
+            { name: ['Body', 'Corpo', 'Corps'], text: ['The hollow wooden box. It makes the strings loud enough to hear.', 'A caixa de madeira oca. Ela faz as cordas soarem alto o bastante.', 'La caisse en bois creuse. Elle rend les cordes assez sonores.'] },
+            { name: ['Sound hole', 'Boca', 'Rosace'], text: ['Where the sound comes out. Strum just in front of it, where the neck meets the body.', 'Por onde o som sai. Rasgue logo à frente dela, onde o braço encontra o corpo.', 'L’endroit d’où sort le son. Grattez juste devant, là où le manche rejoint le corps.'] },
+            { name: ['Bridge and saddle', 'Ponte e selim', 'Chevalet et sillet'], text: ['The strings are tied at the bridge; the saddle lifts them. Each string rings from the nut to here.', 'As cordas são presas na ponte; o selim as ergue. Cada corda soa do capo até aqui.', 'Les cordes sont fixées au chevalet ; le sillet les soulève. Chaque corde résonne du sillet jusqu’ici.'] }
+          ]
+        }
+      ]
+    },
+    {
       id: 'first-sounds',
       title: 'First sounds',
       subtitle: 'Open strings',
