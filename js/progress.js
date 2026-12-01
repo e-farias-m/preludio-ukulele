@@ -167,12 +167,15 @@
 
   var CORE_DRILLS = ['c-am', 'c-f', 'c-g7', 'c-g'];
   function hasDrill(id) { return !!(state.drills && state.drills[id]); }
-  function markDrill(id) {
+  // mode: 'verified' (microphone heard every chord) or 'self' (student marked it done).
+  // Returns true only when this call earns the mic-verified XP for the first time.
+  function markDrill(id, mode) {
     if (!state.drills) state.drills = {};
-    if (state.drills[id]) return false;
-    state.drills[id] = true;
+    var previous = state.drills[id];
+    if (previous === 'verified') return false;
+    state.drills[id] = mode === 'verified' ? 'verified' : (previous || 'self');
     save();
-    return true;
+    return mode === 'verified';
   }
   function coreDrillsDone() {
     for (var i = 0; i < CORE_DRILLS.length; i++) if (!hasDrill(CORE_DRILLS[i])) return false;

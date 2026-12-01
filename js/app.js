@@ -274,7 +274,15 @@
     start: ['Start', 'Começar', 'Démarrer'],
     stop: ['Stop', 'Parar', 'Arrêter'],
     done: ['Done', 'Concluído', 'Terminé'],
-    switchLabel: ['Move', 'Mudar', 'Bouger']
+    switchLabel: ['Move', 'Mudar', 'Bouger'],
+    micOn: ['Microphone on', 'Microfone ligado', 'Micro activé'],
+    micOff: ['Microphone off', 'Microfone desligado', 'Micro désactivé'],
+    fbMatch: ['Nice — that\'s {chord}.', 'Muito bem — é {chord}.', 'Bien joué — c’est {chord}.'],
+    fbAlmost: ['Close. Make sure every string rings, then try again.', 'Quase. Confira se todas as cordas soam e tente de novo.', 'Presque. Vérifiez que toutes les cordes sonnent, puis réessayez.'],
+    fbWrong: ['That sounded like {heard}. This drill needs {chord}.', 'Soou como {heard}. Este exercício pede {chord}.', 'On dirait {heard}. Cet exercice demande {chord}.'],
+    fbNothing: ['I didn\'t hear a chord. Check the microphone and strum again.', 'Não ouvi um acorde. Verifique o microfone e bata de novo.', 'Je n’ai pas entendu d’accord. Vérifiez le micro et grattez à nouveau.'],
+    fbNoMic: ['The microphone is off, so this run won\'t earn XP. You can still mark it done.', 'O microfone está desligado, então esta rodada não ganha XP. Você ainda pode marcar como concluído.', 'Le micro est désactivé, donc cette série ne rapporte pas d’XP. Vous pouvez toujours la marquer comme terminée.'],
+    fbVerified: ['Every chord rang out clearly. +10 XP', 'Todos os acordes soaram com clareza. +10 XP', 'Tous les accords ont bien sonné. +10 XP']
   };
   var DRILLS = [
     { id: 'c-am', title: ['C ↔ Am', 'C ↔ Am', 'C ↔ Am'], desc: ['Two shapes that share a finger position. Keep your place on the G string as you swap.', 'Dois acordes que compartilham uma posição. Mantenha o dedo na corda G ao trocar.', 'Deux formes qui partagent une position. Gardez votre doigt sur la corde G en changeant.'], chords: ['C', 'Am'], core: true },
@@ -1477,6 +1485,7 @@
   // ── CHORD DRILL SCREENS ────────────────────────────────────────────────
   function stopDrill() {
     if (APP.drill && APP.drill.timer) { clearInterval(APP.drill.timer); APP.drill.timer = null; }
+    if (APP.drill && APP.drill.listener) { APP.drill.listener.stop(); APP.drill.listener = null; }
     if (APP.drill) APP.drill.running = false;
   }
 
@@ -1524,13 +1533,61 @@
     if (startBtn) startBtn.textContent = readyText(d.running ? DRILL_UI.stop : DRILL_UI.start);
   }
 
+  function setDrillFeedback(text) {
+    var node = document.getElementById('drill-feedback');
+    if (node) node.textContent = text || '';
+  }
+
+  // Listening: each microphone frame is matched against the chord the student
+  // should be playing right now. A chord counts as passed once it is heard.
+  function onDrillFrame(present, heard, status) {
+    var d = APP.drill;
+    if (!d || !d.running) return;
+    if (status !== 'ok') {
+      d.micOn = false;
+      setDrillFeedback(readyText(DRILL_UI.fbNoMic));
+      updateDrillUI();
+      return;
+    }
+    var step = d.seq[d.index];
+    if (!step || !step.chord || d.beat < 1 || !present || !present.length) return;
+    var expected = step.chord;
+    var best = Chords.matchChord(present, CURRICULUM.chords, expected);
+    d.heardSomething = true;
+    if (best && best.name === expected) {
+      if (!d.passed[expected]) setDrillFeedback(readyText(DRILL_UI.fbMatch).replace('{chord}', expected));
+      d.passed[expected] = true;
+    } else if (Chords.scoreFor(expected, present, CURRICULUM.chords) >= Chords.minScore) {
+      setDrillFeedback(readyText(DRILL_UI.fbAlmost));
+    } else if (best) {
+      setDrillFeedback(readyText(DRILL_UI.fbWrong).replace('{heard}', best.name).replace('{chord}', expected));
+    }
+  }
+
+  function finishDrillRun() {
+    var d = APP.drill;
+    var drillDef = drillById(d.id);
+    var allPassed = drillDef.chords.every(function (c) { return d.passed[c]; });
+    if (!d.micOn) {
+      setDrillFeedback(readyText(DRILL_UI.fbNoMic));
+    } else if (allPassed && d.stage === 0 && d.bpm === DRILL_START_BPM) {
+      d.verified = true;
+      if (Progress.markDrill(d.id, 'verified')) {
+        Progress.addXp(10);
+        setDrillFeedback(readyText(DRILL_UI.fbVerified));
+      }
+    } else if (!d.heardSomething) {
+      setDrillFeedback(readyText(DRILL_UI.fbNothing));
+    }
+  }
+
   function drillTick() {
     var d = APP.drill;
     if (!d || !d.running) return;
     Audio.click((d.countIn > 0 ? d.countIn : d.beat) % 4 === 0, 0.02);
     if (d.countIn > 0) { d.countIn--; updateDrillUI(); return; }
     var step = d.seq[d.index];
-    if (!step) { stopDrill(); d.ran = true; updateDrillUI(); return; }
+    if (!step) { stopDrill(); d.ran = true; finishDrillRun(); updateDrillUI(); return; }
     if (d.beat >= step.beats) { d.index++; d.beat = 0; updateDrillUI(); return; }
     d.beat++;
     updateDrillUI();
@@ -1542,6 +1599,9 @@
     Audio.init();
     d.seq = drillSequence(drillById(d.id), d.stage);
     d.index = 0; d.beat = 0; d.countIn = 4; d.ran = false; d.running = true;
+    d.passed = {}; d.heardSomething = false; d.verified = false;
+    setDrillFeedback('');
+    if (d.micOn) d.listener = Chords.listen(CURRICULUM.chords, onDrillFrame, 150);
     d.timer = setInterval(drillTick, 60000 / d.bpm);
     drillTick();
     updateDrillUI();
@@ -1563,7 +1623,9 @@
     html += '<div class="drill-stages">' + stages + '</div>';
     html += '<div class="drill-stage"><span class="drill-kicker">' + esc(readyText(DRILL_UI.countIn)) + '</span><div class="drill-current" id="drill-current">4</div><div class="drill-beats" id="drill-beats">' + beats + '</div></div>';
     html += '<div class="metro-row"><button class="tool-step" data-action="drill-bpm-down" aria-label="' + esc(readyText(DRILL_UI.slower)) + '">−</button><span class="metro-value"><span id="drill-bpm">' + d.bpm + '</span> ' + esc(t('BPM')) + '</span><button class="tool-step" data-action="drill-bpm-up" aria-label="' + esc(readyText(DRILL_UI.faster)) + '">+</button></div>';
-    html += '<div class="tool-actions"><button class="btn secondary btn-small" id="drill-start-btn" data-action="drill-toggle">' + esc(readyText(d.running ? DRILL_UI.stop : DRILL_UI.start)) + '</button></div>';
+    html += '<div class="tool-actions"><button class="btn secondary btn-small" id="drill-start-btn" data-action="drill-toggle">' + esc(readyText(d.running ? DRILL_UI.stop : DRILL_UI.start)) + '</button>';
+    html += '<button class="btn secondary btn-small" id="drill-mic-btn" data-action="drill-mic" aria-pressed="' + (d.micOn ? 'true' : 'false') + '">' + esc(readyText(d.micOn ? DRILL_UI.micOn : DRILL_UI.micOff)) + '</button></div>';
+    html += '<div class="drill-feedback" id="drill-feedback" aria-live="polite"></div>';
     html += '<div class="drill-progress" id="drill-progress"></div>';
     html += '</div>';
     html += '<div class="action-bar"><button class="btn primary wide" id="drill-done-btn" data-action="drill-done" disabled>' + esc(readyText(DRILL_UI.clean)) + '</button></div>';
@@ -1733,12 +1795,15 @@
     else if (action === 'open-chord-drills') { APP.screen = 'drill-list'; render(); }
     else if (action === 'open-chord-drill') {
       stopDrill();
-      APP.drill = { id: target.getAttribute('data-drill') || 'c-am', bpm: DRILL_START_BPM, stage: 0, seq: [], index: 0, beat: 0, countIn: 4, ran: false, running: false, timer: null };
+      APP.drill = { id: target.getAttribute('data-drill') || 'c-am', bpm: DRILL_START_BPM, stage: 0, seq: [], index: 0, beat: 0, countIn: 4, ran: false, running: false, timer: null, micOn: true, passed: {}, heardSomething: false, verified: false, listener: null };
       APP.screen = 'drill';
       render();
     }
     else if (action === 'drill-back') { stopDrill(); APP.screen = 'drill-list'; render(); }
     else if (action === 'drill-toggle') { if (APP.drill && APP.drill.running) stopDrill(); else startDrill(); updateDrillUI(); }
+    else if (action === 'drill-mic') {
+      if (APP.drill && !APP.drill.running) { APP.drill.micOn = !APP.drill.micOn; render(true); }
+    }
     else if (action === 'drill-bpm-up' || action === 'drill-bpm-down') {
       if (APP.drill) {
         APP.drill.bpm = Math.max(40, Math.min(160, APP.drill.bpm + (action === 'drill-bpm-up' ? 4 : -4)));
@@ -1758,10 +1823,7 @@
       if (APP.drill) {
         var doneDrill = APP.drill.id;
         stopDrill();
-        if (Progress.markDrill(doneDrill)) {
-          Progress.addXp(10);
-          showToast(t('Nice work! +10 XP'));
-        }
+        if (!APP.drill.verified) Progress.markDrill(doneDrill, 'self');
         APP.screen = 'drill-list';
         render();
       }
