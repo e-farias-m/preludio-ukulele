@@ -334,6 +334,8 @@
     html += '<div class="hub-section-title">' + esc(t('Chord changes')) + '</div>';
     html += '<div class="sprint-cards"><button class="sprint-card" data-action="open-chord-drills">' +
       '<span class="sprint-card-title">' + esc(t('Chord changes')) + '</span><span class="sprint-card-sub">' + esc(t('Practice C–Am, C–F, C–G7, C–G and four-chord loops on the beat.')) + '</span></button></div>';
+    html += '<div class="sprint-cards"><button class="sprint-card" data-action="open-listen">' +
+      '<span class="sprint-card-title">' + esc(t('Name the chord')) + '</span><span class="sprint-card-sub">' + esc(t('Hear a chord, then strum what you heard.')) + '</span></button></div>';
     html += '<div class="hub-section-title">' + esc(t('Tools')) + '</div>';
     html += '<div class="sprint-cards">';
     html += toolCard('metro', 'Metronome', 'Keep a steady beat with synthesized clicks.', '🥁');
@@ -623,10 +625,88 @@
     renderWidget();
   }
 
+  // ── Name the chord quiz ─────────────────────────────────────────────
+  // The app plays a chord; the student strums the chord they heard and the
+  // microphone checks it. Results are feedback only and never change progress.
+  var LQ = { chord: null, result: null, listening: false, heard: [], listener: null, timer: null };
+  var LISTEN_MS = 2500;
+
+  function pickChord() {
+    var names = Object.keys(CURRICULUM.chords);
+    var pick;
+    do { pick = names[Math.floor(Math.random() * names.length)]; } while (pick === LQ.chord && names.length > 1);
+    return pick;
+  }
+
+  function stopListen() {
+    if (LQ.timer) { clearTimeout(LQ.timer); LQ.timer = null; }
+    if (LQ.listener) { LQ.listener.stop(); LQ.listener = null; }
+    LQ.listening = false;
+  }
+
+  function finishListen(noMic) {
+    var target = LQ.chord;
+    stopListen();
+    var counts = {};
+    LQ.heard.forEach(function (name) { counts[name] = (counts[name] || 0) + 1; });
+    var top = null;
+    Object.keys(counts).forEach(function (name) { if (!top || counts[name] > counts[top]) top = name; });
+    if (noMic || !top) LQ.result = 'nothing';
+    else if (top === target) LQ.result = 'correct';
+    else LQ.result = 'wrong';
+    render();
+  }
+
+  function listenPlay() {
+    stopListen();
+    LQ.chord = pickChord();
+    LQ.result = null;
+    Audio.init();
+    Audio.playChord(CURRICULUM.chords[LQ.chord]);
+    render();
+  }
+
+  function listenStrum() {
+    if (!LQ.chord || LQ.listening) return;
+    LQ.listening = true;
+    LQ.heard = [];
+    LQ.result = null;
+    var target = LQ.chord;
+    LQ.listener = Chords.listen(CURRICULUM.chords, function (present, heard, status) {
+      if (status !== 'ok') { finishListen(true); return; }
+      var best = present && present.length ? Chords.matchChord(present, CURRICULUM.chords, target) : null;
+      if (best) LQ.heard.push(best.name);
+    }, 150);
+    LQ.timer = setTimeout(function () { finishListen(false); }, LISTEN_MS);
+    render();
+  }
+
+  function renderListen() {
+    var resultText = '';
+    if (LQ.result === 'correct') resultText = t("Yes, that's {chord}!").replace('{chord}', LQ.chord);
+    if (LQ.result === 'wrong') resultText = t('That was {chord}. Listen once more and try again.').replace('{chord}', LQ.chord);
+    if (LQ.result === 'nothing') resultText = t('Nothing heard. Check the microphone and try again.');
+    if (LQ.listening) resultText = t('Listening…');
+    var html = '<div class="screen listen-screen">';
+    html += '<header class="lesson-header"><button class="icon-btn" data-action="open-hub" aria-label="' + esc(t('Back')) + '">✕</button></header>';
+    html += '<div class="lesson-body">';
+    html += '<div class="kicker">' + esc(t('Practice')) + '</div>';
+    html += '<h1 class="lesson-title">' + esc(t('Name the chord')) + '</h1>';
+    html += '<p class="lesson-desc">' + esc(t('Play a chord and strum the one you hear.')) + '</p>';
+    html += '<div class="tool-actions"><button class="btn primary btn-small" data-action="listen-play">' + esc(LQ.chord ? t('Hear another chord') : t('Play a chord')) + '</button>';
+    html += '<button class="btn secondary btn-small" data-action="listen-strum"' + (!LQ.chord || LQ.listening ? ' disabled' : '') + '>' + esc(t('Strum the chord you hear.')) + '</button></div>';
+    html += '<div class="drill-feedback" aria-live="polite">' + esc(resultText) + '</div>';
+    html += '</div></div>';
+    return html;
+  }
+
   // ── Action handling ─────────────────────────────────────────────────
   function handle(action, target) {
     var value;
-    if (action === 'open-hub') { stopGame(); go('hub'); return true; }
+    if (action === 'open-hub') { stopGame(); stopListen(); go('hub'); return true; }
+    if (action === 'open-listen') { go('listen'); return true; }
+    if (action === 'listen-play') { listenPlay(); return true; }
+    if (action === 'listen-strum') { listenStrum(); return true; }
     if (action === 'practice-game') { startGame(target.getAttribute('data-mode')); return true; }
     if (action === 'practice-game-again') { startGame(target.getAttribute('data-mode')); return true; }
     if (action === 'practice-game-back') { stopGame(); go('hub'); return true; }
@@ -666,6 +746,7 @@
 
   function stopAll() {
     stopGame();
+    stopListen();
     if (P.metro.running) stopMetro();
     stopTuner();
   }
@@ -696,6 +777,7 @@
 
   var Practice = {
     renderHub: renderHub,
+    renderListen: renderListen,
     renderGame: renderGame,
     startGame: startGame,
     stopAll: stopAll,

@@ -153,6 +153,7 @@
     else if (APP.screen === 'drill') app.innerHTML = renderDrill();
     else if (APP.screen === 'settings') app.innerHTML = renderSettings();
     else if (APP.screen === 'hub') app.innerHTML = Practice.renderHub();
+    else if (APP.screen === 'listen') app.innerHTML = Practice.renderListen();
     else if (APP.screen === 'game') app.innerHTML = Practice.renderGame();
     else if (APP.screen === 'report') app.innerHTML = renderReport();
     else if (APP.screen === 'digest') app.innerHTML = renderDigest();
