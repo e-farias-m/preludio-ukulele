@@ -321,10 +321,12 @@
     var html = '<div class="screen map-screen">';
     html += '<header class="app-header">';
     html += '<div class="brand"><img class="brand-logo" src="' + logoSrc() + '" alt="Preludio Ukulele"><div class="brand-sub">gCEA · C6 tuning</div></div>';
+    var _name = getStudentName();
+    if (_name) html += '<div class="brand-greeting">' + t('Hi, {name}').replace('{name}', esc(_name)) + '</div>';
     html += '<div class="header-actions">';
-    html += '<button class="icon-btn" data-action="open-hub" aria-label="' + esc(t('Practice & tools')) + '">🎯</button>';
-    html += '<button class="icon-btn" data-action="open-first-sound" aria-label="' + esc(t('First sounds')) + '">♪</button>';
-    html += '<button class="icon-btn" data-action="open-settings" aria-label="' + esc(t('Settings')) + '">⚙</button>';
+    html += '<button class="icon-btn labeled" data-action="open-hub" aria-label="' + esc(t('Practice & tools')) + '">🎯<span class="icon-label">' + t('Practice') + '</span></button>';
+    html += '<button class="icon-btn labeled" data-action="open-first-sound" aria-label="' + esc(t('First sounds')) + '">♪<span class="icon-label">' + t('First sounds') + '</span></button>';
+    html += '<button class="icon-btn labeled" data-action="open-settings" aria-label="' + esc(t('Settings')) + '">⚙<span class="icon-label">' + t('Settings') + '</span></button>';
     html += '</div></header>';
 
     html += '<div class="course-progress"><div class="course-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="' + t('Completed') + '"><div class="course-progress-fill" style="width:' + pct + '%"></div></div><div class="course-progress-label">' + completed + ' / ' + total + '</div></div>';

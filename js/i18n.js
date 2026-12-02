@@ -789,6 +789,11 @@
   Object.assign(PT, { "Free to use. Tips are voluntary and grant no extra rights.": "Uso gratuito. Doações são voluntárias e não concedem direitos adicionais.", "Support Preludio (optional)": "Apoie o Preludio (opcional)" });
   Object.assign(FR, { "Free to use. Tips are voluntary and grant no extra rights.": "Utilisation gratuite. Les dons sont volontaires et n'accordent aucun droit supplémentaire.", "Support Preludio (optional)": "Soutenir Preludio (facultatif)" });
 
+  PT["Hi, {name}"] = "Olá, {name}";
+  PT["Practice"] = "Prática";
+  FR["Hi, {name}"] = "Bonjour {name}";
+  FR["Practice"] = "Pratique";
+
   function t(s) {
     if (LANG === 'pt' && Object.prototype.hasOwnProperty.call(PT, s)) return PT[s];
     if (LANG === 'fr' && Object.prototype.hasOwnProperty.call(FR, s)) return FR[s];
