@@ -337,7 +337,7 @@
 
     var html = '<div class="screen map-screen">';
     html += '<header class="app-header">';
-    html += '<div class="brand"><img class="brand-logo" src="' + logoSrc() + '" alt="Preludio Ukulele"><div class="brand-sub">gCEA · C6 tuning</div></div>';
+    html += '<div class="brand"><img class="brand-logo" src="' + logoSrc() + '" alt="Preludio Ukulele"></div>';
     html += '<div class="header-actions">';
     html += '<button class="icon-btn labeled" data-action="open-practice" aria-label="' + esc(t('Practice')) + '">🎯<span class="icon-label">' + t('Practice') + '</span></button>';
     html += '<button class="icon-btn labeled" data-action="open-first-sound" aria-label="' + esc(t('First sounds')) + '">♪<span class="icon-label">' + t('First sounds') + '</span></button>';
