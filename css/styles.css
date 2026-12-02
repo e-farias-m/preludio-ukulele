@@ -1218,3 +1218,26 @@ button { font: inherit; color: inherit; }
 .drill-feedback { min-height: 40px; margin-top: 12px; padding: 0 12px; max-width: 420px; text-align: center; font-size: 13px; font-weight: 700; color: var(--accent); }
 .drill-progress { min-height: 18px; margin-top: 12px; font-size: 12px; font-weight: 700; color: var(--success); }
 [data-theme="dark"] .drill-card.done .drill-check { background: #172b22; }
+
+
+/* Optional support card on the home screen */
+.support-card {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; max-width: 420px;
+  margin: 14px auto 0; padding: 12px 14px;
+  border: 1px solid var(--border); border-radius: var(--r-md);
+  background: var(--bg-card); color: var(--text-primary);
+  text-decoration: none; text-align: left;
+  transition: border-color .15s, background .15s;
+}
+.support-card:hover { border-color: var(--accent-warm); background: var(--bg-highlight); }
+.support-card-icon {
+  flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%;
+  background: color-mix(in srgb, var(--accent-warm) 16%, var(--bg-surface));
+  color: var(--accent-warm);
+  display: flex; align-items: center; justify-content: center; font-size: 19px;
+}
+.support-card-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.support-card-copy strong { font-size: 14px; }
+.support-card-copy small { font-size: 12px; color: var(--text-muted); line-height: 1.35; }
+.support-card-arrow { font-size: 22px; color: var(--text-muted); }

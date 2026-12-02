@@ -4,7 +4,7 @@
 
 'use strict';
 
-var CACHE = 'preludio-ukulele-v13';
+var CACHE = 'preludio-ukulele-v14';
 
 var ASSETS = [
   './',
