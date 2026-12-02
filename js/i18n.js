@@ -794,6 +794,9 @@
   FR["Hi, {name}"] = "Bonjour {name}";
   FR["Practice"] = "Pratique";
 
+  PT["Practice today to start a streak!"] = "Pratique hoje para começar uma sequência!";
+  FR["Practice today to start a streak!"] = "Pratiquez aujourd'hui pour lancer une série !";
+
   function t(s) {
     if (LANG === 'pt' && Object.prototype.hasOwnProperty.call(PT, s)) return PT[s];
     if (LANG === 'fr' && Object.prototype.hasOwnProperty.call(FR, s)) return FR[s];
