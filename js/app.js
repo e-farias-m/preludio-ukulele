@@ -348,6 +348,12 @@
       html += '</section>';
     }
 
+    html += '<a class="support-card" href="https://ko-fi.com/preludio" target="_blank" rel="noopener noreferrer">'
+      + '<span class="support-card-icon" aria-hidden="true">☕</span>'
+      + '<span class="support-card-copy"><strong>' + t('Support Preludio (optional)') + '</strong>'
+      + '<small>' + t('Free to use. Tips are voluntary and grant no extra rights.') + '</small></span>'
+      + '<span class="support-card-arrow" aria-hidden="true">›</span></a>';
+
     html += '<div class="stats-row">';
     html += '<div class="stat-card"><div class="stat-value">' + Progress.getLevel() + '</div><div class="stat-label">' + t('Level') + '</div></div>';
     html += '<div class="stat-card"><div class="stat-value">' + Progress.getXp() + '</div><div class="stat-label">' + t('XP') + '</div></div>';
@@ -357,11 +363,7 @@
     html += '<button class="report-open" data-action="open-report">📋 ' + t('Progress report') + '</button>';
     html += '<button class="report-open" data-action="open-song-library">♫ ' + t('Try a song') + '</button>';
     html += '<button class="tour-link" data-action="open-tour">' + t('How this app works') + '</button>';
-    html += '<a class="support-card" href="https://ko-fi.com/preludio" target="_blank" rel="noopener noreferrer">'
-      + '<span class="support-card-icon" aria-hidden="true">☕</span>'
-      + '<span class="support-card-copy"><strong>' + t('Support Preludio (optional)') + '</strong>'
-      + '<small>' + t('Free to use. Tips are voluntary and grant no extra rights.') + '</small></span>'
-      + '<span class="support-card-arrow" aria-hidden="true">›</span></a>';
+    
 
 
     html += '<button class="ready-card' + (Progress.hasSeenReady() ? ' done' : '') + '" data-action="open-ready">';
