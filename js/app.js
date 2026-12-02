@@ -324,7 +324,7 @@
     var _name = getStudentName();
     if (_name) html += '<div class="brand-greeting">' + t('Hi, {name}').replace('{name}', esc(_name)) + '</div>';
     html += '<div class="header-actions">';
-    html += '<button class="icon-btn labeled" data-action="open-hub" aria-label="' + esc(t('Practice & tools')) + '">🎯<span class="icon-label">' + t('Practice') + '</span></button>';
+    html += '<button class="icon-btn labeled" data-action="open-practice" aria-label="' + esc(t('Practice')) + '">🎯<span class="icon-label">' + t('Practice') + '</span></button>';
     html += '<button class="icon-btn labeled" data-action="open-first-sound" aria-label="' + esc(t('First sounds')) + '">♪<span class="icon-label">' + t('First sounds') + '</span></button>';
     html += '<button class="icon-btn labeled" data-action="open-settings" aria-label="' + esc(t('Settings')) + '">⚙<span class="icon-label">' + t('Settings') + '</span></button>';
     html += '</div></header>';
@@ -1797,6 +1797,7 @@
       var chordName = target.getAttribute('data-chord');
       if (CURRICULUM.chords[chordName]) Audio.playChord(CURRICULUM.chords[chordName]);
     }
+    else if (action === 'open-practice' || action === 'open-hub') { APP.screen = 'hub'; render(); }
     else if (action === 'open-first-sound') { APP.screen = 'first-sound'; render(); }
     else if (action === 'close-first-sound') goMap();
     else if (action === 'open-ready') { APP.screen = 'ready'; render(); }
