@@ -406,7 +406,10 @@
       html += '</div></section>';
     });
 
-    html += '<footer class="app-footer">Preludio Ukulele · v0.11 · © 2026 Eduardo de Farias Machado. All rights reserved. <a href="LICENSE">Licence</a> · <a href="THIRD_PARTY_NOTICES.md">Third-party notices</a></footer>';
+    html += '<footer class="app-footer">Preludio Ukulele · v0.11 · © 2026 Eduardo de Farias Machado. All rights reserved. <a href="LICENSE">Licence</a> · <a href="THIRD_PARTY_NOTICES.md">Third-party notices</a> '
+      + t("Free to use. Tips are voluntary and grant no extra rights.")
+      + ' · <a href="https://ko-fi.com/preludio" target="_blank" rel="noopener noreferrer">'
+      + t("Support Preludio (optional)") + '</a></footer>';
     html += '</div>';
     return html;
   }
